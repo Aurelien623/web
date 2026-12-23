@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>TP Alpine.js - Todo List</title>
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    body { font-family: sans-serif; margin: 0; }
+    [x-cloak] { display: none; }
+    .app { min-height: 100vh; padding: 20px; }
+    .faite { text-decoration: line-through; }
+
+    .dark {
+      background: black;
+      color: white;
+    }
+
+    .dyslexie {
+      line-height: 1.8;
+      letter-spacing: 0.05em;
+      word-spacing: 0.12em;
+    }
+    .dyslexie p,
+    .dyslexie li {
+      max-width: 70ch;
+      font-size: 1.08rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" x-cloak
+       x-data="{
+         taches: JSON.parse(localStorage.getItem('taches')) || [],
+         nouvelle: '',
+         darkMode: localStorage.getItem('darkMode') === 'true',
+         dyslexie: localStorage.getItem('dyslexie') === 'true',
+
+         ajouter() {
+           if (this.nouvelle === '') return;
+           this.taches.push({ texte: this.nouvelle, faite: false });
+           this.nouvelle = '';
+           this.sauver();
+         },
+         supprimer(i) {
+           this.taches.splice(i, 1);
+           this.sauver();
+         },
+         sauver() {
+           localStorage.setItem('taches', JSON.stringify(this.taches));
+         },
+         total() { return this.taches.length; },
+         faites() { return this.taches.filter(t => t.faite).length; }
+       }"
+       :class="{ dark: darkMode, dyslexie: dyslexie }">
+
+    <h1>Ma Todo List</h1>
+
+    <button @click="darkMode = !darkMode; localStorage.setItem('darkMode', darkMode)">
+      Changer de thème
+    </button>
+    <button @click="dyslexie = !dyslexie; localStorage.setItem('dyslexie', dyslexie)">
+      Lecture facilitée
+    </button>
+
+    <p>
+      <input type="text" x-model="nouvelle" placeholder="Nouvelle tâche"
+             @keydown.enter="ajouter()">
+      <button @click="ajouter()">Ajouter</button>
+    </p>
+
+    <p>
+      Total : <span x-text="total()"></span> |
+      Faites : <span x-text="faites()"></span> |
+      Restantes : <span x-text="total() - faites()"></span>
+    </p>
+
+    <ul>
+      <template x-for="(t, i) in taches" :key="i">
+        <li>
+          <input type="checkbox" x-model="t.faite" @change="sauver()">
+          <span :class="{ faite: t.faite }" x-text="t.texte"></span>
+          <button @click="supprimer(i)">Supprimer</button>
+        </li>
+      </template>
+    </ul>
+
+    <p x-show="taches.length === 0">Aucune tâche pour le moment.</p>
+  </div>
+
+  <script>
+    function setCookie(name, value, days) {
+      document.cookie = name + "=" + value + "; max-age=" + (days * 24 * 60 * 60) + "; path=/";
+    }
+
+    function getCookie(name) {
+      const cookies = document.cookie.split('; ');
+      for (const c of cookies) {
+        const [cle, valeur] = c.split('=');
+        if (cle === name) return valeur;
+      }
+      return null;
+    }
+
+    function deleteCookie(name) {
+      document.cookie = name + "=; max-age=0; path=/";
+    }
+  </script>
+</body>
+</html>
